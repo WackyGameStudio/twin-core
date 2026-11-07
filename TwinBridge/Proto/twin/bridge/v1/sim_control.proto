@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+// Twin Bridge protocol, version 1.
+// Units and coordinates follow ROS REP 103 (meters, right-handed); conversion happens in TwinBridge only.
+package twin.bridge.v1;
+
+message GetInfoRequest {}
+
+message GetInfoResponse {
+  // Incremented on breaking changes. Clients must refuse to talk to a different major version.
+  uint32 protocol_version = 1;
+  string engine_version = 2;
+  string project_name = 3;
+  string twin_core_version = 4;
+}
+
+service SimControl {
+  // Handshake: protocol and build information.
+  rpc GetInfo(GetInfoRequest) returns (GetInfoResponse);
+}

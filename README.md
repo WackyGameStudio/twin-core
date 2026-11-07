@@ -17,8 +17,55 @@ UE5 기반 Physical AI 트윈 프로젝트들이 함께 쓰는 공통 플러그�
 
 ## 요구 사항
 
-- Unreal Engine 5.8
+- Unreal Engine 5.8, Windows (Win64)
 - Python 3.10 이상 (프로젝트에서는 3.12 사용)
+
+## TwinBridge (gRPC)
+
+UE가 **gRPC 서버**, Python이 **클라이언트**입니다.
+
+- **서버:** `UTwinBridgeSubsystem`(GameInstance 서브시스템)이 게임 시작 시 `127.0.0.1:50051`에서 대기합니다.
+- **서비스 정의:** `TwinBridge/Proto/twin/bridge/v1/*.proto`
+- **프로토콜 버전:** C++ `TwinBridge::ProtocolVersion`과 Python `twin_common.bridge.PROTOCOL_VERSION`이 같아야 합니다. 테스트로 검사합니다.
+
+### 처음 한 번: 서드파티 설치
+
+gRPC 1.62.0 / Protobuf 25.1을 UE 5.8용으로 미리 빌드한 파일(TempoThirdParty v0.18, 약 68MB)을 내려받고, SHA-256을 확인한 뒤 `TwinBridge/Source/ThirdParty/TwinGrpc/`에 설치합니다. 이 파일은 git에 넣지 않습니다.
+
+```bash
+python Plugins/TwinCore/Scripts/sync_third_party.py
+```
+
+### `.proto`를 바꿨을 때: 코드 재생성
+
+C++(UE)와 Python 코드를 함께 다시 만듭니다.
+- C++: 서드파티에 포함된 `protoc`·`grpc_cpp_plugin`으로 생성해 링크되는 런타임과 버전을 맞춥니다.
+- Python: grpcio-tools로 생성합니다.
+
+```bash
+cd python
+uv run --with grpcio-tools python ../Plugins/TwinCore/Scripts/generate_protos.py
+```
+
+### 실행 옵션
+
+| 옵션 | 기본값 | 설명 |
+| :--- | :--- | :--- |
+| `-TwinBridgePort=<port>` | 50051 | 대기 포트 |
+| `-TwinBridgeAddress=<address>` | 127.0.0.1 | 바인드 주소 (기본은 로컬 전용) |
+| `-NoTwinBridge` | — | 서버를 띄우지 않음 |
+
+### Python 사용 예
+
+```python
+from twin_common.bridge import TwinBridgeClient
+
+with TwinBridgeClient("127.0.0.1:50051") as client:
+    client.wait_until_ready(timeout=60)
+    print(client.handshake())  # 프로토콜 버전이 다르면 ProtocolMismatchError
+```
+
+서드파티 라이선스: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
 ## 프로젝트에 연결하기
 

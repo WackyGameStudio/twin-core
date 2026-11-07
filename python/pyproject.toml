@@ -3,11 +3,16 @@ name = "twin-common"
 version = "0.1.0"
 description = "Python side of Twin Core: bridge client and label utilities shared by Twin projects"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    # Must be at least the versions the generated code in src/twin was produced with
+    # (Scripts/generate_protos.py prints them in the generated files).
+    "grpcio>=1.85.1",
+    "protobuf>=7.35.1,<8",
+]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/twin_common"]
+packages = ["src/twin_common", "src/twin"]

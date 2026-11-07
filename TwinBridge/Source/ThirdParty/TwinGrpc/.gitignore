@@ -1,0 +1,4 @@
+# Prebuilt payload is installed by Scripts/sync_third_party.py and never committed.
+*
+!.gitignore
+!*.Build.cs
