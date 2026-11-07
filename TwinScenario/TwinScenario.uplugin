@@ -1,0 +1,20 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "Twin Scenario",
+	"Description": "Scenario definitions, domain randomization, referee and batch evaluation.",
+	"Category": "Physical AI Twins",
+	"CreatedBy": "wackyky",
+	"CanContainContent": true,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TwinScenario",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

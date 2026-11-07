@@ -1,0 +1,20 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "Twin Bridge",
+	"Description": "Lockstep and real-time bridge between Unreal Engine and external Python processes (inference, control, data tools).",
+	"Category": "Physical AI Twins",
+	"CreatedBy": "wackyky",
+	"CanContainContent": true,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TwinBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

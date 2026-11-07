@@ -1,0 +1,20 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "Twin Vehicle",
+	"Description": "Kinematic vehicle models (bicycle, differential drive) with manual and external control.",
+	"Category": "Physical AI Twins",
+	"CreatedBy": "wackyky",
+	"CanContainContent": true,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TwinVehicle",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}
