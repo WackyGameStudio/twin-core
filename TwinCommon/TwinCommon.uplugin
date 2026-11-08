@@ -1,0 +1,20 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "Twin Common",
+	"Description": "Shared foundations for the Twin plugins: ROS <-> Unreal frame and unit conversion, JSON config reading, project paths.",
+	"Category": "Physical AI Twins",
+	"CreatedBy": "wackyky",
+	"CanContainContent": false,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TwinCommon",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

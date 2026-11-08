@@ -6,10 +6,18 @@
 .vs/
 .vscode/
 .idea/
+.vsconfig
 
 # Python
 **/__pycache__/
-*.pyc
+*.py[cod]
 .venv/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
 *.egg-info/
+
+# OS clutter
+Thumbs.db
+desktop.ini
+.DS_Store

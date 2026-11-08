@@ -7,6 +7,7 @@ UE5 기반 Physical AI 트윈 프로젝트들이 함께 쓰는 공통 플러그�
 
 | 구성 | 역할 |
 | :--- | :--- |
+| `TwinCommon` | ROS ↔ UE 좌표·단위 변환 (`TwinFrames`, 변환은 여기 한 곳에서만), JSON 설정 읽기 (`FTwinJsonReader`, 위치 포함 오류 메시지), 프로젝트 경로 |
 | `TwinSensors` | 보정 카메라, RGB·정답 레이블 동시 캡처, 디스크 export |
 | `TwinBridge` | UE ↔ 외부 Python 프로세스 연결 (lockstep / 실시간) |
 | `TwinVehicle` | 운동학 차량 모델 (Bicycle, Differential Drive), 수동·외부 제어 |
@@ -19,6 +20,27 @@ UE5 기반 Physical AI 트윈 프로젝트들이 함께 쓰는 공통 플러그�
 
 - Unreal Engine 5.8, Windows (Win64)
 - Python 3.10 이상 (프로젝트에서는 3.12 사용)
+
+## 좌표·단위 규약
+
+| | ROS (REP 103) | Unreal |
+| :--- | :--- | :--- |
+| 축 | 오른손: x 앞, y 왼쪽, z 위 | 왼손: X 앞, Y 오른쪽, Z 위 |
+| 단위 | m, rad | cm, deg |
+| 회전 | roll·pitch·yaw (+pitch는 아래로) | FRotator (+Pitch는 위로) |
+
+변환은 y축 반전과 단위 변환입니다: 위치 (x, y, z) m → (100x, −100y, 100z) cm, 회전 → `FRotator(Pitch = −pitch, Yaw = −yaw, Roll = roll)`. 자동화 테스트가 245개 회전 × 4개 벡터에서 ROS 행렬 계산과 UE 회전 결과를 비교합니다.
+
+## TwinVehicle
+
+- `TwinBicycle::Step`: 운동학 Bicycle 모델 (뒤 차축 기준). 조향·속도는 목표값을 향해 변화율 제한, 위치는 한 스텝의 정확한 원호 적분. 숨은 상태가 없는 순수 함수라 같은 입력이면 같은 결과
+- `UTwinVehicleMovementComponent`: 고정 스텝(기본 200 Hz)으로 소유 액터를 움직임. 물리 엔진 미사용. 실시간 모드와 외부 스텝 모드(`StepFixed`, lockstep용), 벽 같은 기하 제약 콜백
+- 설정: 차량 JSON의 `dynamics` 블록 (`FTwinBicycleParams::ReadJson`)
+
+## TwinSensors
+
+- `FTwinCameraModel`: OpenCV 보정 형식 (이미지 크기, fx·fy·cx·cy, `plumb_bob` 왜곡 계수, ROS 규약 장착 포즈). 실카메라 보정값으로 바꿔 끼울 수 있게 설계
+- 렌더러는 이상적인 핀홀 이미지를 그리고, 왜곡은 Python에서 같은 계수로 적용 (예정)
 
 ## TwinBridge (gRPC)
 

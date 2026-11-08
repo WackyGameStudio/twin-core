@@ -10,7 +10,9 @@ public class TwinSensors : ModuleRules
 		{
 			"Core",
 			"CoreUObject",
-			"Engine"
+			"Engine",
+			"Json",
+			"TwinCommon"
 		});
 	}
 }

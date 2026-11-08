@@ -10,7 +10,9 @@ public class TwinVehicle : ModuleRules
 		{
 			"Core",
 			"CoreUObject",
-			"Engine"
+			"Engine",
+			"Json",
+			"TwinCommon"
 		});
 	}
 }
