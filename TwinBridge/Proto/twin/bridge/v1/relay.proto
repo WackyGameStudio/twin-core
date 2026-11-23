@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+// Generic message relay between the twin and an external gateway (for example an MQTT bridge process).
+// The twin decides what it subscribes to and what it publishes; the gateway maps both onto the external bus.
+// Topics and payloads are opaque to the relay.
+//
+// No repeated fields on purpose: the prebuilt protobuf DLL and Unreal modules use different heaps, and repeated
+// fields are freed by inline (module-side) code while their storage is allocated inside the DLL. Singular string,
+// bytes and message fields allocate and free on the same side. Batching is done with streams instead.
+package twin.bridge.v1;
+
+message RelayMessage {
+  string topic = 1;
+  bytes payload = 2;
+  // Delivery hint for the external bus (MQTT QoS 0/1/2).
+  uint32 qos = 3;
+  bool retain = 4;
+  // Sender-assigned sequence number (monotonic per sender session).
+  uint64 seq = 5;
+}
+
+message RelaySubscribe {
+  // MQTT-style topic filter (+ and # wildcards). Empty: no-op (marks the start of a session).
+  string topic_filter = 1;
+  uint32 qos = 2;
+}
+
+// One item on the twin -> gateway stream.
+message RelayEnvelope {
+  oneof kind {
+    RelayMessage publish = 1;
+    RelaySubscribe subscribe = 2;
+  }
+}
+
+message RelayOpenRequest {
+  string gateway_name = 1;
+}
+
+message RelayPushResponse {
+  uint64 accepted = 1;
+}
+
+service Relay {
+  // A gateway opens one outbound stream. The twin first sends its current subscriptions (at least one envelope),
+  // then every publish and subscription change as it happens.
+  rpc Open(RelayOpenRequest) returns (stream RelayEnvelope);
+
+  // The gateway keeps one inbound stream open and writes messages received from the external bus, in order.
+  rpc Push(stream RelayMessage) returns (RelayPushResponse);
+}

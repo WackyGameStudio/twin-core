@@ -6,6 +6,7 @@
 #include "TwinBridgeSubsystem.generated.h"
 
 class FTwinBridgeServer;
+class FTwinRelayHub;
 
 /**
  * Hosts the Twin Bridge gRPC server for the lifetime of the game instance.
@@ -27,6 +28,9 @@ public:
 	/** Port the server is listening on, or 0 if it is not running. */
 	UFUNCTION(BlueprintPure, Category = "Twin Bridge")
 	int32 GetListeningPort() const;
+
+	/** Message relay to external gateways (Relay service). Valid between Initialize and Deinitialize. */
+	FTwinRelayHub* GetRelay() const;
 
 private:
 	TSharedPtr<FTwinBridgeServer> Server;

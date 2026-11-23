@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "TwinRelayHub.h"
 
 /** Build information reported by SimControl.GetInfo. Captured on the game thread at startup. */
 struct FTwinBridgeInfo
@@ -10,8 +11,11 @@ struct FTwinBridgeInfo
 	FString TwinCoreVersion;
 };
 
-/** Owns the gRPC server. All gRPC types stay inside the .cpp. */
-class FTwinBridgeServer
+/**
+ * Owns the gRPC server (services: SimControl, Relay). All gRPC types stay inside the .cpp.
+ * UTwinBridgeSubsystem hosts one for the game instance; tools such as commandlets can host their own.
+ */
+class TWINBRIDGE_API FTwinBridgeServer
 {
 public:
 	FTwinBridgeServer();
@@ -28,8 +32,13 @@ public:
 	/** Port actually bound, or 0 if not running. */
 	int32 GetPort() const { return BoundPort; }
 
+	/** Message relay served by the Relay service. Valid for the lifetime of this object (also before Start). */
+	FTwinRelayHub& GetRelay() const { return *Relay; }
+	TSharedRef<FTwinRelayHub, ESPMode::ThreadSafe> GetRelayShared() const { return Relay; }
+
 private:
 	struct FImpl;
 	TUniquePtr<FImpl> Impl;
 	int32 BoundPort = 0;
+	TSharedRef<FTwinRelayHub, ESPMode::ThreadSafe> Relay;
 };

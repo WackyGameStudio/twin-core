@@ -14,6 +14,10 @@ void UTwinBridgeSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 
+	// The server object (and its relay hub) always exists so twin code can publish/subscribe unconditionally;
+	// without a listening server the relay simply has no gateways.
+	Server = MakeShared<FTwinBridgeServer>();
+
 	const TCHAR* CommandLine = FCommandLine::Get();
 	if (FParse::Param(CommandLine, TEXT("NoTwinBridge")))
 	{
@@ -34,11 +38,7 @@ void UTwinBridgeSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		Info.TwinCoreVersion = Plugin->GetDescriptor().VersionName;
 	}
 
-	Server = MakeShared<FTwinBridgeServer>();
-	if (!Server->Start(Address, Port, Info))
-	{
-		Server.Reset();
-	}
+	Server->Start(Address, Port, Info);
 }
 
 void UTwinBridgeSubsystem::Deinitialize()
@@ -54,4 +54,9 @@ void UTwinBridgeSubsystem::Deinitialize()
 int32 UTwinBridgeSubsystem::GetListeningPort() const
 {
 	return Server ? Server->GetPort() : 0;
+}
+
+FTwinRelayHub* UTwinBridgeSubsystem::GetRelay() const
+{
+	return Server ? &Server->GetRelay() : nullptr;
 }
