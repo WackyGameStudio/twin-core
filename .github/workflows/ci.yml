@@ -1,0 +1,17 @@
+# Python side of Twin Core (twin_common: bridge client, Relay gateway to MQTT). The Unreal plugins need an engine and
+# are tested in the projects that use them (UE Automation Tests, e.g. amr-fleet-twin).
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      - name: Tests (twin_common)
+        working-directory: python
+        run: uv run --locked --python 3.12 --with pytest --with amqtt==0.12.2 --extra mqtt pytest -q tests
