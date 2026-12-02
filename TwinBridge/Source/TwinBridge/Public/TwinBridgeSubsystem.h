@@ -6,6 +6,7 @@
 #include "TwinBridgeSubsystem.generated.h"
 
 class FTwinBridgeServer;
+class FTwinLockstepHub;
 class FTwinRelayHub;
 
 /**
@@ -31,6 +32,9 @@ public:
 
 	/** Message relay to external gateways (Relay service). Valid between Initialize and Deinitialize. */
 	FTwinRelayHub* GetRelay() const;
+
+	/** Lockstep episode control hub (Lockstep service). Valid between Initialize and Deinitialize. */
+	FTwinLockstepHub* GetLockstep() const;
 
 private:
 	TSharedPtr<FTwinBridgeServer> Server;

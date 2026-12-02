@@ -6,7 +6,7 @@ requires-python = ">=3.10"
 dependencies = [
     # Must be at least the versions the generated code in src/twin was produced with
     # (Scripts/generate_protos.py prints them in the generated files).
-    "grpcio>=1.85.1",
+    "grpcio>=1.86.0",
     "protobuf>=7.35.1,<8",
 ]
 

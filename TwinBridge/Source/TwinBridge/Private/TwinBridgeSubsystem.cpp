@@ -60,3 +60,8 @@ FTwinRelayHub* UTwinBridgeSubsystem::GetRelay() const
 {
 	return Server ? &Server->GetRelay() : nullptr;
 }
+
+FTwinLockstepHub* UTwinBridgeSubsystem::GetLockstep() const
+{
+	return Server ? &Server->GetLockstep() : nullptr;
+}

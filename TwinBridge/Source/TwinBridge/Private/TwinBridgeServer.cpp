@@ -12,6 +12,7 @@
 
 THIRD_PARTY_INCLUDES_START
 #include <grpcpp/grpcpp.h>
+#include "twin/bridge/v1/lockstep.grpc.pb.h"
 #include "twin/bridge/v1/relay.grpc.pb.h"
 #include "twin/bridge/v1/sim_control.grpc.pb.h"
 THIRD_PARTY_INCLUDES_END
@@ -158,17 +159,111 @@ namespace
 		TSharedRef<FTwinRelayHub, ESPMode::ThreadSafe> Hub;
 		std::atomic<bool> bStopping{false};
 	};
+
+	void WriteObservation(const FTwinLockstepObservation& Src, twin::bridge::v1::LockstepObservation* Dst)
+	{
+		Dst->set_sim_time(Src.SimTime);
+		Dst->set_x(Src.X);
+		Dst->set_y(Src.Y);
+		Dst->set_yaw(Src.Yaw);
+		Dst->set_speed(Src.Speed);
+		Dst->set_steer_angle(Src.SteerAngle);
+		Dst->set_station_m(Src.StationM);
+		Dst->set_lateral_offset_m(Src.LateralOffsetM);
+		Dst->set_progress_m(Src.ProgressM);
+		Dst->set_lap_count(Src.LapCount);
+		Dst->set_off_track(Src.bOffTrack);
+		Dst->set_red_light_violation(Src.bRedLightViolation);
+		Dst->set_stop_sign_violation(Src.bStopSignViolation);
+		Dst->set_collision(Src.bCollision);
+		Dst->set_finished(Src.bFinished);
+		const FTCHARToUTF8 LightUtf8(*Src.TrafficLightState);
+		Dst->set_traffic_light_state(LightUtf8.Get(), LightUtf8.Length());
+		Dst->set_img_width(Src.ImgWidth);
+		Dst->set_img_height(Src.ImgHeight);
+		if (Src.ImgRgb.Num() > 0)
+		{
+			Dst->set_img_rgb(reinterpret_cast<const char*>(Src.ImgRgb.GetData()), Src.ImgRgb.Num());
+		}
+		const FTCHARToUTF8 StatusUtf8(*Src.Status);
+		Dst->set_status(StatusUtf8.Get(), StatusUtf8.Length());
+	}
+
+	class FLockstepService final : public twin::bridge::v1::Lockstep::Service
+	{
+	public:
+		explicit FLockstepService(TSharedRef<FTwinLockstepHub, ESPMode::ThreadSafe> InHub)
+			: Hub(MoveTemp(InHub))
+		{
+		}
+
+		grpc::Status ResetEpisode(
+			grpc::ServerContext* Context,
+			const twin::bridge::v1::LockstepResetRequest* Request,
+			twin::bridge::v1::LockstepObservation* Response) override
+		{
+			const TSharedRef<FTwinLockstepRequest, ESPMode::ThreadSafe> Req = MakeShared<FTwinLockstepRequest, ESPMode::ThreadSafe>();
+			Req->bIsReset = true;
+			Req->ResetArgs.Seed = Request->seed();
+			Req->ResetArgs.LayoutId = FromUtf8(Request->layout_id());
+			Req->ResetArgs.StyleId = FromUtf8(Request->style_id());
+			Req->ResetArgs.TrafficLightState = FromUtf8(Request->traffic_light_state());
+			Req->ResetArgs.bHazardEnabled = Request->hazard_enabled();
+			Req->ResetArgs.HazardStationM = Request->hazard_s();
+			Req->ResetArgs.StartStationM = Request->start_s();
+			Req->ResetArgs.LateralOffsetM = Request->lateral_offset_m();
+			Req->ResetArgs.YawOffsetRad = Request->yaw_offset_rad();
+			Req->ResetArgs.DrSunPitchDeg = Request->dr_sun_pitch_deg();
+			Req->ResetArgs.DrSunYawDeg = Request->dr_sun_yaw_deg();
+			Req->ResetArgs.DrExposureEv = Request->dr_exposure_ev();
+			Req->ResetArgs.DrCamPitchDeg = Request->dr_cam_pitch_deg();
+
+			if (!Hub->EnqueueAndWait(Req, 10.0))
+			{
+				Response->set_status("timeout", 7);
+				return grpc::Status(grpc::StatusCode::DEADLINE_EXCEEDED, "Game thread did not handle ResetEpisode");
+			}
+			WriteObservation(Req->Observation, Response);
+			return grpc::Status();
+		}
+
+		grpc::Status StepAndObserve(
+			grpc::ServerContext* Context,
+			const twin::bridge::v1::LockstepStepRequest* Request,
+			twin::bridge::v1::LockstepObservation* Response) override
+		{
+			const TSharedRef<FTwinLockstepRequest, ESPMode::ThreadSafe> Req = MakeShared<FTwinLockstepRequest, ESPMode::ThreadSafe>();
+			Req->bIsReset = false;
+			Req->StepArgs.SpeedMps = Request->speed_mps();
+			Req->StepArgs.SteerRad = Request->steer_rad();
+			Req->StepArgs.NumSteps = FMath::Max(1, Request->num_steps());
+			Req->StepArgs.bCaptureCamera = Request->capture_camera();
+
+			if (!Hub->EnqueueAndWait(Req, 10.0))
+			{
+				Response->set_status("timeout", 7);
+				return grpc::Status(grpc::StatusCode::DEADLINE_EXCEEDED, "Game thread did not handle StepAndObserve");
+			}
+			WriteObservation(Req->Observation, Response);
+			return grpc::Status();
+		}
+
+	private:
+		TSharedRef<FTwinLockstepHub, ESPMode::ThreadSafe> Hub;
+	};
 }
 
 struct FTwinBridgeServer::FImpl
 {
 	std::unique_ptr<FSimControlService> SimControl;
 	std::unique_ptr<FRelayService> Relay;
+	std::unique_ptr<FLockstepService> Lockstep;
 	std::unique_ptr<grpc::Server> Server;
 };
 
 FTwinBridgeServer::FTwinBridgeServer()
 	: Relay(MakeShared<FTwinRelayHub, ESPMode::ThreadSafe>())
+	, Lockstep(MakeShared<FTwinLockstepHub, ESPMode::ThreadSafe>())
 {
 }
 
@@ -184,6 +279,7 @@ bool FTwinBridgeServer::Start(const FString& Address, int32 Port, const FTwinBri
 	TUniquePtr<FImpl> NewImpl = MakeUnique<FImpl>();
 	NewImpl->SimControl = std::make_unique<FSimControlService>(Info);
 	NewImpl->Relay = std::make_unique<FRelayService>(Relay);
+	NewImpl->Lockstep = std::make_unique<FLockstepService>(Lockstep);
 
 	const std::string Endpoint = ToStdString(FString::Printf(TEXT("%s:%d"), *Address, Port));
 	int SelectedPort = 0;
@@ -192,6 +288,7 @@ bool FTwinBridgeServer::Start(const FString& Address, int32 Port, const FTwinBri
 	Builder.AddListeningPort(Endpoint, grpc::InsecureServerCredentials(), &SelectedPort);
 	Builder.RegisterService(NewImpl->SimControl.get());
 	Builder.RegisterService(NewImpl->Relay.get());
+	Builder.RegisterService(NewImpl->Lockstep.get());
 	NewImpl->Server = Builder.BuildAndStart();
 
 	if (!NewImpl->Server || SelectedPort == 0)
@@ -213,6 +310,7 @@ void FTwinBridgeServer::Stop()
 	{
 		// Long-lived Relay.Open streams leave their loop first, so Shutdown does not wait for the deadline.
 		Impl->Relay->BeginShutdown();
+		Lockstep->CancelPending();
 		Impl->Server->Shutdown(std::chrono::system_clock::now() + std::chrono::milliseconds(500));
 		Impl->Server->Wait();
 		UE_LOG(LogTwinBridge, Display, TEXT("Twin Bridge gRPC server stopped"));

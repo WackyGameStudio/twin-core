@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+// Lockstep episode control and camera observation service for simulation evaluation.
+//
+// No repeated fields on purpose (see relay.proto): prebuilt protobuf DLL and Unreal modules use separate heaps.
+package twin.bridge.v1;
+
+message LockstepResetRequest {
+  int32 seed = 1;
+  string layout_id = 2;
+  string style_id = 3;
+  string traffic_light_state = 4; // "red" | "green"
+  bool hazard_enabled = 5;
+  double hazard_s = 6;
+  double start_s = 7;
+  double lateral_offset_m = 8;
+  double yaw_offset_rad = 9;
+  double dr_sun_pitch_deg = 10;
+  double dr_sun_yaw_deg = 11;
+  double dr_exposure_ev = 12;
+  double dr_cam_pitch_deg = 13;
+}
+
+message LockstepStepRequest {
+  double speed_mps = 1;
+  double steer_rad = 2;
+  int32 num_steps = 3;
+  bool capture_camera = 4;
+}
+
+message LockstepObservation {
+  double sim_time = 1;
+  double x = 2;
+  double y = 3;
+  double yaw = 4;
+  double speed = 5;
+  double steer_angle = 6;
+  double station_m = 7;
+  double lateral_offset_m = 8;
+  double progress_m = 9;
+  int32 lap_count = 10;
+  bool off_track = 11;
+  bool red_light_violation = 12;
+  bool stop_sign_violation = 13;
+  bool collision = 14;
+  bool finished = 15;
+  string traffic_light_state = 16;
+  int32 img_width = 17;
+  int32 img_height = 18;
+  bytes img_rgb = 19;
+  string status = 20;
+}
+
+service Lockstep {
+  rpc ResetEpisode(LockstepResetRequest) returns (LockstepObservation);
+  rpc StepAndObserve(LockstepStepRequest) returns (LockstepObservation);
+}

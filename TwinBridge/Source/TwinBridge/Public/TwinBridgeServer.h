@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "TwinLockstepHub.h"
 #include "TwinRelayHub.h"
 
 /** Build information reported by SimControl.GetInfo. Captured on the game thread at startup. */
@@ -36,9 +37,14 @@ public:
 	FTwinRelayHub& GetRelay() const { return *Relay; }
 	TSharedRef<FTwinRelayHub, ESPMode::ThreadSafe> GetRelayShared() const { return Relay; }
 
+	/** Lockstep request queue served by the Lockstep service. */
+	FTwinLockstepHub& GetLockstep() const { return *Lockstep; }
+	TSharedRef<FTwinLockstepHub, ESPMode::ThreadSafe> GetLockstepShared() const { return Lockstep; }
+
 private:
 	struct FImpl;
 	TUniquePtr<FImpl> Impl;
 	int32 BoundPort = 0;
 	TSharedRef<FTwinRelayHub, ESPMode::ThreadSafe> Relay;
+	TSharedRef<FTwinLockstepHub, ESPMode::ThreadSafe> Lockstep;
 };
