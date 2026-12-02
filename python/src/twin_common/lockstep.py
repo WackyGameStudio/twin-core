@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from array import array
 from dataclasses import dataclass
+import sys
 
 import grpc
 
@@ -32,6 +34,34 @@ class LockstepObs:
     img_height: int
     img_rgb: bytes
     status: str
+    scan_ranges_f32: bytes = b""
+    scan_count: int = 0
+    img_depth_u16: bytes = b""
+    metrics_json: str = ""
+
+
+def unpack_scan_ranges(obs: LockstepObs) -> tuple[float, ...]:
+    """Unpack little-endian float32 2D LiDAR ranges from a LockstepObs."""
+    if not obs.scan_ranges_f32:
+        return ()
+    arr = array("f")
+    arr.frombytes(obs.scan_ranges_f32)
+    if sys.byteorder != "little":
+        arr.byteswap()
+    if obs.scan_count > 0 and len(arr) > obs.scan_count:
+        return tuple(arr[: obs.scan_count])
+    return tuple(arr)
+
+
+def unpack_depth_mm(obs: LockstepObs) -> tuple[int, ...]:
+    """Unpack little-endian uint16 depth (millimetres) from a LockstepObs."""
+    if not obs.img_depth_u16:
+        return ()
+    arr = array("H")
+    arr.frombytes(obs.img_depth_u16)
+    if sys.byteorder != "little":
+        arr.byteswap()
+    return tuple(arr)
 
 
 def _obs_from_pb(pb: lockstep_pb2.LockstepObservation) -> LockstepObs:
@@ -56,6 +86,10 @@ def _obs_from_pb(pb: lockstep_pb2.LockstepObservation) -> LockstepObs:
         img_height=pb.img_height,
         img_rgb=pb.img_rgb,
         status=pb.status,
+        scan_ranges_f32=pb.scan_ranges_f32,
+        scan_count=pb.scan_count,
+        img_depth_u16=pb.img_depth_u16,
+        metrics_json=pb.metrics_json,
     )
 
 
@@ -87,6 +121,7 @@ class TwinLockstepClient:
         dr_sun_yaw_deg: float = 35.0,
         dr_exposure_ev: float = 12.5,
         dr_cam_pitch_deg: float = 20.0,
+        scenario_json: str = "",
     ) -> LockstepObs:
         req = lockstep_pb2.LockstepResetRequest(
             seed=seed,
@@ -102,6 +137,7 @@ class TwinLockstepClient:
             dr_sun_yaw_deg=dr_sun_yaw_deg,
             dr_exposure_ev=dr_exposure_ev,
             dr_cam_pitch_deg=dr_cam_pitch_deg,
+            scenario_json=scenario_json,
         )
         return _obs_from_pb(self._stub.ResetEpisode(req, timeout=self._timeout))
 
@@ -111,12 +147,16 @@ class TwinLockstepClient:
         steer_rad: float,
         num_steps: int = 10,
         capture_camera: bool = True,
+        capture_depth: bool = False,
+        capture_scan: bool = False,
     ) -> LockstepObs:
         req = lockstep_pb2.LockstepStepRequest(
             speed_mps=speed_mps,
             steer_rad=steer_rad,
             num_steps=num_steps,
             capture_camera=capture_camera,
+            capture_depth=capture_depth,
+            capture_scan=capture_scan,
         )
         return _obs_from_pb(self._stub.StepAndObserve(req, timeout=self._timeout))
 

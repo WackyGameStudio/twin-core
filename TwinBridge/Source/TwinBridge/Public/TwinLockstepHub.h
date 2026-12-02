@@ -20,6 +20,7 @@ struct TWINBRIDGE_API FTwinLockstepResetArgs
 	double DrSunYawDeg = 35.0;
 	double DrExposureEv = 12.5;
 	double DrCamPitchDeg = 20.0;
+	FString ScenarioJson;
 };
 
 struct TWINBRIDGE_API FTwinLockstepStepArgs
@@ -28,6 +29,8 @@ struct TWINBRIDGE_API FTwinLockstepStepArgs
 	double SteerRad = 0.0;
 	int32 NumSteps = 1;
 	bool bCaptureCamera = false;
+	bool bCaptureDepth = false;
+	bool bCaptureScan = false;
 };
 
 struct TWINBRIDGE_API FTwinLockstepObservation
@@ -52,6 +55,10 @@ struct TWINBRIDGE_API FTwinLockstepObservation
 	int32 ImgHeight = 0;
 	TArray<uint8> ImgRgb;
 	FString Status;
+	TArray<uint8> ScanRangesF32;
+	int32 ScanCount = 0;
+	TArray<uint8> ImgDepthU16;
+	FString MetricsJson;
 };
 
 struct TWINBRIDGE_API FTwinLockstepRequest

@@ -19,6 +19,7 @@ message LockstepResetRequest {
   double dr_sun_yaw_deg = 11;
   double dr_exposure_ev = 12;
   double dr_cam_pitch_deg = 13;
+  string scenario_json = 14;
 }
 
 message LockstepStepRequest {
@@ -26,6 +27,8 @@ message LockstepStepRequest {
   double steer_rad = 2;
   int32 num_steps = 3;
   bool capture_camera = 4;
+  bool capture_depth = 5;
+  bool capture_scan = 6;
 }
 
 message LockstepObservation {
@@ -49,6 +52,10 @@ message LockstepObservation {
   int32 img_height = 18;
   bytes img_rgb = 19;
   string status = 20;
+  bytes scan_ranges_f32 = 21;
+  int32 scan_count = 22;
+  bytes img_depth_u16 = 23;
+  string metrics_json = 24;
 }
 
 service Lockstep {

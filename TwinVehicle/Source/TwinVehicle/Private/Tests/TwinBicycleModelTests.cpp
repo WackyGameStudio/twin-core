@@ -142,4 +142,59 @@ bool FTwinBicycleConfigTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTwinBicycleDynamicFrictionTest, "TwinCore.TwinVehicle.Bicycle.DynamicSlipAndFriction",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FTwinBicycleDynamicFrictionTest::RunTest(const FString& Parameters)
+{
+	auto RunTurn = [](double Mu)
+	{
+		FTwinBicycleParams Params;
+		Params.bUseDynamicModel = true;
+		Params.RoadFrictionMu = Mu;
+		Params.MaxSpeed = 2.0;
+		const double Dt = 1.0 / Params.StepHz;
+
+		FTwinVehicleState S;
+		S.Speed = 1.5;
+		FTwinVehicleCommand Cmd;
+		Cmd.Speed = 1.5;
+		Cmd.SteerAngle = FMath::DegreesToRadians(22.0);
+		for (int32 i = 0; i < 160; ++i)
+		{
+			S = TwinBicycle::Step(S, Cmd, Params, Dt);
+		}
+		return S;
+	};
+
+	const FTwinVehicleState Dry = RunTurn(0.90);
+	const FTwinVehicleState Ice = RunTurn(0.30);
+	TestTrue(TEXT("dry finite & nonzero slip"), FMath::IsFinite(Dry.X) && FMath::IsFinite(Dry.Y) && FMath::Abs(Dry.SlipAngleRad) > 1e-4);
+	TestTrue(TEXT("ice turns less yaw (understeer)"), FMath::Abs(Ice.Yaw) < FMath::Abs(Dry.Yaw) || Ice.Yaw < Dry.Yaw);
+
+	// Deterministic dynamic step check
+	const FTwinVehicleState DryB = RunTurn(0.90);
+	TestTrue(TEXT("dynamic deterministic"), Dry.X == DryB.X && Dry.Y == DryB.Y && Dry.Yaw == DryB.Yaw && Dry.SlipAngleRad == DryB.SlipAngleRad);
+
+	// Braking distance must increase when mu drops from 0.90 to 0.30
+	auto BrakeDist = [](double Mu)
+	{
+		FTwinBicycleParams Params;
+		Params.bUseDynamicModel = true;
+		Params.RoadFrictionMu = Mu;
+		Params.MaxDecel = 6.0;
+		FTwinVehicleState S;
+		S.Speed = 1.5;
+		FTwinVehicleCommand Stop;
+		const double Dt = 1.0 / Params.StepHz;
+		for (int32 i = 0; i < 200; ++i)
+		{
+			S = TwinBicycle::Step(S, Stop, Params, Dt);
+		}
+		return S.X;
+	};
+	TestTrue(TEXT("slick braking distance longer than dry"), BrakeDist(0.30) > BrakeDist(0.90) + 0.10);
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

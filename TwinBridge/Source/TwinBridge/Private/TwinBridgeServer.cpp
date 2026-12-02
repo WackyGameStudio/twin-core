@@ -187,6 +187,20 @@ namespace
 		}
 		const FTCHARToUTF8 StatusUtf8(*Src.Status);
 		Dst->set_status(StatusUtf8.Get(), StatusUtf8.Length());
+		Dst->set_scan_count(Src.ScanCount);
+		if (Src.ScanRangesF32.Num() > 0)
+		{
+			Dst->set_scan_ranges_f32(reinterpret_cast<const char*>(Src.ScanRangesF32.GetData()), Src.ScanRangesF32.Num());
+		}
+		if (Src.ImgDepthU16.Num() > 0)
+		{
+			Dst->set_img_depth_u16(reinterpret_cast<const char*>(Src.ImgDepthU16.GetData()), Src.ImgDepthU16.Num());
+		}
+		if (!Src.MetricsJson.IsEmpty())
+		{
+			const FTCHARToUTF8 MetricsUtf8(*Src.MetricsJson);
+			Dst->set_metrics_json(MetricsUtf8.Get(), MetricsUtf8.Length());
+		}
 	}
 
 	class FLockstepService final : public twin::bridge::v1::Lockstep::Service
@@ -217,6 +231,7 @@ namespace
 			Req->ResetArgs.DrSunYawDeg = Request->dr_sun_yaw_deg();
 			Req->ResetArgs.DrExposureEv = Request->dr_exposure_ev();
 			Req->ResetArgs.DrCamPitchDeg = Request->dr_cam_pitch_deg();
+			Req->ResetArgs.ScenarioJson = FromUtf8(Request->scenario_json());
 
 			if (!Hub->EnqueueAndWait(Req, 10.0))
 			{
@@ -238,6 +253,8 @@ namespace
 			Req->StepArgs.SteerRad = Request->steer_rad();
 			Req->StepArgs.NumSteps = FMath::Max(1, Request->num_steps());
 			Req->StepArgs.bCaptureCamera = Request->capture_camera();
+			Req->StepArgs.bCaptureDepth = Request->capture_depth();
+			Req->StepArgs.bCaptureScan = Request->capture_scan();
 
 			if (!Hub->EnqueueAndWait(Req, 10.0))
 			{

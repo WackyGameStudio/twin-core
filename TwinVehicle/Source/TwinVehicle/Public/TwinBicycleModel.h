@@ -47,6 +47,38 @@ struct TWINVEHICLE_API FTwinBicycleParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Twin|Vehicle", meta = (ClampMin = "10", ClampMax = "2000"))
 	double StepHz = 200.0;
 
+	/** Enable single-track dynamic tire-slip & road friction saturation model (off by default). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Twin|Vehicle")
+	bool bUseDynamicModel = false;
+
+	/** Vehicle mass (kg). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Twin|Vehicle", meta = (ClampMin = "0.1"))
+	double MassKg = 2.4;
+
+	/** Yaw moment of inertia Iz (kg*m^2). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Twin|Vehicle", meta = (ClampMin = "0.001"))
+	double InertiaIz = 0.045;
+
+	/** Distance from CG to front axle (m). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Twin|Vehicle", meta = (ClampMin = "0.01"))
+	double FrontAxleToCg = 0.13;
+
+	/** Distance from CG to rear axle (m). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Twin|Vehicle", meta = (ClampMin = "0.01"))
+	double RearAxleToCg = 0.13;
+
+	/** Front cornering stiffness Cf (N/rad). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Twin|Vehicle", meta = (ClampMin = "0.1"))
+	double CorneringStiffnessFront = 22.0;
+
+	/** Rear cornering stiffness Cr (N/rad). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Twin|Vehicle", meta = (ClampMin = "0.1"))
+	double CorneringStiffnessRear = 24.0;
+
+	/** Tire-road friction coefficient mu (dry tarmac ~0.9, wet ~0.55, slick ~0.30). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Twin|Vehicle", meta = (ClampMin = "0.05", ClampMax = "2.0"))
+	double RoadFrictionMu = 0.90;
+
 	double MaxSteerRad() const { return FMath::DegreesToRadians(MaxSteerDeg); }
 
 	/** Read a vehicle config "dynamics" block ({"model": "bicycle", "wheelbase": ...}). Missing optional keys keep their values. */
@@ -73,6 +105,15 @@ struct TWINVEHICLE_API FTwinVehicleState
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Twin|Vehicle")
 	double SteerAngle = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Twin|Vehicle")
+	double LateralSpeed = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Twin|Vehicle")
+	double YawRate = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Twin|Vehicle")
+	double SlipAngleRad = 0.0;
 };
 
 /** Actuator targets. The model rate-limits toward them and clamps them to the vehicle limits. */

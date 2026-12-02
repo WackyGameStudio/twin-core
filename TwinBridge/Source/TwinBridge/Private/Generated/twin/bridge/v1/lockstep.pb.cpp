@@ -32,6 +32,8 @@ inline constexpr LockstepStepRequest::Impl_::Impl_(
         steer_rad_{0},
         num_steps_{0},
         capture_camera_{false},
+        capture_depth_{false},
+        capture_scan_{false},
         _cached_size_{0} {}
 
 template <typename>
@@ -57,6 +59,9 @@ inline constexpr LockstepResetRequest::Impl_::Impl_(
             &::google::protobuf_tempo::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         traffic_light_state_(
+            &::google::protobuf_tempo::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        scenario_json_(
             &::google::protobuf_tempo::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         seed_{0},
@@ -96,6 +101,15 @@ inline constexpr LockstepObservation::Impl_::Impl_(
         status_(
             &::google::protobuf_tempo::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
+        scan_ranges_f32_(
+            &::google::protobuf_tempo::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        img_depth_u16_(
+            &::google::protobuf_tempo::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        metrics_json_(
+            &::google::protobuf_tempo::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
         sim_time_{0},
         x_{0},
         y_{0},
@@ -113,6 +127,7 @@ inline constexpr LockstepObservation::Impl_::Impl_(
         finished_{false},
         img_width_{0},
         img_height_{0},
+        scan_count_{0},
         _cached_size_{0} {}
 
 template <typename>
@@ -159,6 +174,7 @@ const ::uint32_t tempo_TableStruct_twin_2fbridge_2fv1_2flockstep_2eproto::offset
     PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepResetRequest, _impl_.dr_sun_yaw_deg_),
     PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepResetRequest, _impl_.dr_exposure_ev_),
     PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepResetRequest, _impl_.dr_cam_pitch_deg_),
+    PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepResetRequest, _impl_.scenario_json_),
     ~0u,  // no _has_bits_
     PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepStepRequest, _internal_metadata_),
     ~0u,  // no _extensions_
@@ -171,6 +187,8 @@ const ::uint32_t tempo_TableStruct_twin_2fbridge_2fv1_2flockstep_2eproto::offset
     PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepStepRequest, _impl_.steer_rad_),
     PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepStepRequest, _impl_.num_steps_),
     PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepStepRequest, _impl_.capture_camera_),
+    PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepStepRequest, _impl_.capture_depth_),
+    PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepStepRequest, _impl_.capture_scan_),
     ~0u,  // no _has_bits_
     PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepObservation, _internal_metadata_),
     ~0u,  // no _extensions_
@@ -199,13 +217,17 @@ const ::uint32_t tempo_TableStruct_twin_2fbridge_2fv1_2flockstep_2eproto::offset
     PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepObservation, _impl_.img_height_),
     PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepObservation, _impl_.img_rgb_),
     PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepObservation, _impl_.status_),
+    PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepObservation, _impl_.scan_ranges_f32_),
+    PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepObservation, _impl_.scan_count_),
+    PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepObservation, _impl_.img_depth_u16_),
+    PROTOBUF_FIELD_OFFSET(::twin::bridge::v1::LockstepObservation, _impl_.metrics_json_),
 };
 
 static const ::_pbi::MigrationSchema
     schemas[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
         {0, -1, -1, sizeof(::twin::bridge::v1::LockstepResetRequest)},
-        {21, -1, -1, sizeof(::twin::bridge::v1::LockstepStepRequest)},
-        {33, -1, -1, sizeof(::twin::bridge::v1::LockstepObservation)},
+        {22, -1, -1, sizeof(::twin::bridge::v1::LockstepStepRequest)},
+        {36, -1, -1, sizeof(::twin::bridge::v1::LockstepObservation)},
 };
 
 static const ::_pb::Message* const file_default_instances[] = {
@@ -215,7 +237,7 @@ static const ::_pb::Message* const file_default_instances[] = {
 };
 const char tempo_descriptor_table_protodef_twin_2fbridge_2fv1_2flockstep_2eproto[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
     "\n\035twin/bridge/v1/lockstep.proto\022\016twin.br"
-    "idge.v1\"\267\002\n\024LockstepResetRequest\022\014\n\004seed"
+    "idge.v1\"\316\002\n\024LockstepResetRequest\022\014\n\004seed"
     "\030\001 \001(\005\022\021\n\tlayout_id\030\002 \001(\t\022\020\n\010style_id\030\003 "
     "\001(\t\022\033\n\023traffic_light_state\030\004 \001(\t\022\026\n\016haza"
     "rd_enabled\030\005 \001(\010\022\020\n\010hazard_s\030\006 \001(\001\022\017\n\007st"
@@ -223,31 +245,34 @@ const char tempo_descriptor_table_protodef_twin_2fbridge_2fv1_2flockstep_2eproto
     "\016yaw_offset_rad\030\t \001(\001\022\030\n\020dr_sun_pitch_de"
     "g\030\n \001(\001\022\026\n\016dr_sun_yaw_deg\030\013 \001(\001\022\026\n\016dr_ex"
     "posure_ev\030\014 \001(\001\022\030\n\020dr_cam_pitch_deg\030\r \001("
-    "\001\"f\n\023LockstepStepRequest\022\021\n\tspeed_mps\030\001 "
-    "\001(\001\022\021\n\tsteer_rad\030\002 \001(\001\022\021\n\tnum_steps\030\003 \001("
-    "\005\022\026\n\016capture_camera\030\004 \001(\010\"\231\003\n\023LockstepOb"
-    "servation\022\020\n\010sim_time\030\001 \001(\001\022\t\n\001x\030\002 \001(\001\022\t"
-    "\n\001y\030\003 \001(\001\022\013\n\003yaw\030\004 \001(\001\022\r\n\005speed\030\005 \001(\001\022\023\n"
-    "\013steer_angle\030\006 \001(\001\022\021\n\tstation_m\030\007 \001(\001\022\030\n"
-    "\020lateral_offset_m\030\010 \001(\001\022\022\n\nprogress_m\030\t "
-    "\001(\001\022\021\n\tlap_count\030\n \001(\005\022\021\n\toff_track\030\013 \001("
-    "\010\022\033\n\023red_light_violation\030\014 \001(\010\022\033\n\023stop_s"
-    "ign_violation\030\r \001(\010\022\021\n\tcollision\030\016 \001(\010\022\020"
-    "\n\010finished\030\017 \001(\010\022\033\n\023traffic_light_state\030"
-    "\020 \001(\t\022\021\n\timg_width\030\021 \001(\005\022\022\n\nimg_height\030\022"
-    " \001(\005\022\017\n\007img_rgb\030\023 \001(\014\022\016\n\006status\030\024 \001(\t2\301\001"
-    "\n\010Lockstep\022Y\n\014ResetEpisode\022$.twin.bridge"
-    ".v1.LockstepResetRequest\032#.twin.bridge.v"
-    "1.LockstepObservation\022Z\n\016StepAndObserve\022"
-    "#.twin.bridge.v1.LockstepStepRequest\032#.t"
-    "win.bridge.v1.LockstepObservationb\006proto"
-    "3"
+    "\001\022\025\n\rscenario_json\030\016 \001(\t\"\223\001\n\023LockstepSte"
+    "pRequest\022\021\n\tspeed_mps\030\001 \001(\001\022\021\n\tsteer_rad"
+    "\030\002 \001(\001\022\021\n\tnum_steps\030\003 \001(\005\022\026\n\016capture_cam"
+    "era\030\004 \001(\010\022\025\n\rcapture_depth\030\005 \001(\010\022\024\n\014capt"
+    "ure_scan\030\006 \001(\010\"\363\003\n\023LockstepObservation\022\020"
+    "\n\010sim_time\030\001 \001(\001\022\t\n\001x\030\002 \001(\001\022\t\n\001y\030\003 \001(\001\022\013"
+    "\n\003yaw\030\004 \001(\001\022\r\n\005speed\030\005 \001(\001\022\023\n\013steer_angl"
+    "e\030\006 \001(\001\022\021\n\tstation_m\030\007 \001(\001\022\030\n\020lateral_of"
+    "fset_m\030\010 \001(\001\022\022\n\nprogress_m\030\t \001(\001\022\021\n\tlap_"
+    "count\030\n \001(\005\022\021\n\toff_track\030\013 \001(\010\022\033\n\023red_li"
+    "ght_violation\030\014 \001(\010\022\033\n\023stop_sign_violati"
+    "on\030\r \001(\010\022\021\n\tcollision\030\016 \001(\010\022\020\n\010finished\030"
+    "\017 \001(\010\022\033\n\023traffic_light_state\030\020 \001(\t\022\021\n\tim"
+    "g_width\030\021 \001(\005\022\022\n\nimg_height\030\022 \001(\005\022\017\n\007img"
+    "_rgb\030\023 \001(\014\022\016\n\006status\030\024 \001(\t\022\027\n\017scan_range"
+    "s_f32\030\025 \001(\014\022\022\n\nscan_count\030\026 \001(\005\022\025\n\rimg_d"
+    "epth_u16\030\027 \001(\014\022\024\n\014metrics_json\030\030 \001(\t2\301\001\n"
+    "\010Lockstep\022Y\n\014ResetEpisode\022$.twin.bridge."
+    "v1.LockstepResetRequest\032#.twin.bridge.v1"
+    ".LockstepObservation\022Z\n\016StepAndObserve\022#"
+    ".twin.bridge.v1.LockstepStepRequest\032#.tw"
+    "in.bridge.v1.LockstepObservationb\006proto3"
 };
 static ::absl_tempo::once_flag tempo_descriptor_table_twin_2fbridge_2fv1_2flockstep_2eproto_once;
 const ::_pbi::DescriptorTable tempo_descriptor_table_twin_2fbridge_2fv1_2flockstep_2eproto = {
     false,
     false,
-    1081,
+    1240,
     tempo_descriptor_table_protodef_twin_2fbridge_2fv1_2flockstep_2eproto,
     "twin/bridge/v1/lockstep.proto",
     &tempo_descriptor_table_twin_2fbridge_2fv1_2flockstep_2eproto_once,
@@ -299,6 +324,7 @@ inline PROTOBUF_NDEBUG_INLINE LockstepResetRequest::Impl_::Impl_(
       : layout_id_(arena, from.layout_id_),
         style_id_(arena, from.style_id_),
         traffic_light_state_(arena, from.traffic_light_state_),
+        scenario_json_(arena, from.scenario_json_),
         _cached_size_{0} {}
 
 LockstepResetRequest::LockstepResetRequest(
@@ -326,6 +352,7 @@ inline PROTOBUF_NDEBUG_INLINE LockstepResetRequest::Impl_::Impl_(
       : layout_id_(arena),
         style_id_(arena),
         traffic_light_state_(arena),
+        scenario_json_(arena),
         _cached_size_{0} {}
 
 inline void LockstepResetRequest::SharedCtor(::_pb::Arena* arena) {
@@ -347,6 +374,7 @@ inline void LockstepResetRequest::SharedDtor() {
   _impl_.layout_id_.Destroy();
   _impl_.style_id_.Destroy();
   _impl_.traffic_light_state_.Destroy();
+  _impl_.scenario_json_.Destroy();
   _impl_.~Impl_();
 }
 
@@ -360,6 +388,7 @@ PROTOBUF_NOINLINE void LockstepResetRequest::Clear() {
   _impl_.layout_id_.ClearToEmpty();
   _impl_.style_id_.ClearToEmpty();
   _impl_.traffic_light_state_.ClearToEmpty();
+  _impl_.scenario_json_.ClearToEmpty();
   ::memset(&_impl_.seed_, 0, static_cast<::size_t>(
       reinterpret_cast<char*>(&_impl_.dr_cam_pitch_deg_) -
       reinterpret_cast<char*>(&_impl_.seed_)) + sizeof(_impl_.dr_cam_pitch_deg_));
@@ -374,15 +403,15 @@ const char* LockstepResetRequest::_InternalParse(
 
 
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<4, 13, 0, 88, 2> LockstepResetRequest::_table_ = {
+const ::_pbi::TcParseTable<4, 14, 0, 101, 2> LockstepResetRequest::_table_ = {
   {
     0,  // no _has_bits_
     0, // no _extensions_
-    13, 120,  // max_field_number, fast_idx_mask
+    14, 120,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294959104,  // skipmap
+    4294950912,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    13,  // num_field_entries
+    14,  // num_field_entries
     0,  // num_aux_entries
     offsetof(decltype(_table_), field_names),  // no aux_entries
     &_LockstepResetRequest_default_instance_._instance,
@@ -428,7 +457,9 @@ const ::_pbi::TcParseTable<4, 13, 0, 88, 2> LockstepResetRequest::_table_ = {
     // double dr_cam_pitch_deg = 13;
     {::_pbi::TcParser::FastF64S1,
      {105, 63, 0, PROTOBUF_FIELD_OFFSET(LockstepResetRequest, _impl_.dr_cam_pitch_deg_)}},
-    {::_pbi::TcParser::MiniParse, {}},
+    // string scenario_json = 14;
+    {::_pbi::TcParser::FastUS1,
+     {114, 63, 0, PROTOBUF_FIELD_OFFSET(LockstepResetRequest, _impl_.scenario_json_)}},
     {::_pbi::TcParser::MiniParse, {}},
   }}, {{
     65535, 65535
@@ -472,14 +503,18 @@ const ::_pbi::TcParseTable<4, 13, 0, 88, 2> LockstepResetRequest::_table_ = {
     // double dr_cam_pitch_deg = 13;
     {PROTOBUF_FIELD_OFFSET(LockstepResetRequest, _impl_.dr_cam_pitch_deg_), 0, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kDouble)},
+    // string scenario_json = 14;
+    {PROTOBUF_FIELD_OFFSET(LockstepResetRequest, _impl_.scenario_json_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
   }},
   // no aux_entries
   {{
-    "\43\0\11\10\23\0\0\0\0\0\0\0\0\0\0\0"
+    "\43\0\11\10\23\0\0\0\0\0\0\0\0\0\15\0"
     "twin.bridge.v1.LockstepResetRequest"
     "layout_id"
     "style_id"
     "traffic_light_state"
+    "scenario_json"
   }},
 };
 
@@ -624,6 +659,14 @@ const ::_pbi::TcParseTable<4, 13, 0, 88, 2> LockstepResetRequest::_table_ = {
         13, this->_internal_dr_cam_pitch_deg(), target);
   }
 
+  // string scenario_json = 14;
+  if (!this->_internal_scenario_json().empty()) {
+    const std::string& _s = this->_internal_scenario_json();
+    ::google::protobuf_tempo::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf_tempo::internal::WireFormatLite::SERIALIZE, "twin.bridge.v1.LockstepResetRequest.scenario_json");
+    target = stream->WriteStringMaybeAliased(14, _s, target);
+  }
+
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -657,6 +700,12 @@ const ::_pbi::TcParseTable<4, 13, 0, 88, 2> LockstepResetRequest::_table_ = {
   if (!this->_internal_traffic_light_state().empty()) {
     total_size += 1 + ::google::protobuf_tempo::internal::WireFormatLite::StringSize(
                                     this->_internal_traffic_light_state());
+  }
+
+  // string scenario_json = 14;
+  if (!this->_internal_scenario_json().empty()) {
+    total_size += 1 + ::google::protobuf_tempo::internal::WireFormatLite::StringSize(
+                                    this->_internal_scenario_json());
   }
 
   // int32 seed = 1;
@@ -778,6 +827,9 @@ void LockstepResetRequest::MergeImpl(::google::protobuf_tempo::Message& to_msg, 
   if (!from._internal_traffic_light_state().empty()) {
     _this->_internal_set_traffic_light_state(from._internal_traffic_light_state());
   }
+  if (!from._internal_scenario_json().empty()) {
+    _this->_internal_set_scenario_json(from._internal_scenario_json());
+  }
   if (from._internal_seed() != 0) {
     _this->_internal_set_seed(from._internal_seed());
   }
@@ -873,6 +925,7 @@ void LockstepResetRequest::InternalSwap(LockstepResetRequest* PROTOBUF_RESTRICT 
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.layout_id_, &other->_impl_.layout_id_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.style_id_, &other->_impl_.style_id_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.traffic_light_state_, &other->_impl_.traffic_light_state_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.scenario_json_, &other->_impl_.scenario_json_, arena);
   ::google::protobuf_tempo::internal::memswap<
       PROTOBUF_FIELD_OFFSET(LockstepResetRequest, _impl_.dr_cam_pitch_deg_)
       + sizeof(LockstepResetRequest::_impl_.dr_cam_pitch_deg_)
@@ -912,9 +965,9 @@ inline void LockstepStepRequest::SharedCtor(::_pb::Arena* arena) {
   ::memset(reinterpret_cast<char *>(&_impl_) +
                offsetof(Impl_, speed_mps_),
            0,
-           offsetof(Impl_, capture_camera_) -
+           offsetof(Impl_, capture_scan_) -
                offsetof(Impl_, speed_mps_) +
-               sizeof(Impl_::capture_camera_));
+               sizeof(Impl_::capture_scan_));
 }
 LockstepStepRequest::~LockstepStepRequest() {
   // @@protoc_insertion_point(destructor:twin.bridge.v1.LockstepStepRequest)
@@ -934,8 +987,8 @@ PROTOBUF_NOINLINE void LockstepStepRequest::Clear() {
   (void) cached_has_bits;
 
   ::memset(&_impl_.speed_mps_, 0, static_cast<::size_t>(
-      reinterpret_cast<char*>(&_impl_.capture_camera_) -
-      reinterpret_cast<char*>(&_impl_.speed_mps_)) + sizeof(_impl_.capture_camera_));
+      reinterpret_cast<char*>(&_impl_.capture_scan_) -
+      reinterpret_cast<char*>(&_impl_.speed_mps_)) + sizeof(_impl_.capture_scan_));
   _internal_metadata_.Clear<::google::protobuf_tempo::UnknownFieldSet>();
 }
 
@@ -947,23 +1000,21 @@ const char* LockstepStepRequest::_InternalParse(
 
 
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<2, 4, 0, 0, 2> LockstepStepRequest::_table_ = {
+const ::_pbi::TcParseTable<3, 6, 0, 0, 2> LockstepStepRequest::_table_ = {
   {
     0,  // no _has_bits_
     0, // no _extensions_
-    4, 24,  // max_field_number, fast_idx_mask
+    6, 56,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967280,  // skipmap
+    4294967232,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    4,  // num_field_entries
+    6,  // num_field_entries
     0,  // num_aux_entries
     offsetof(decltype(_table_), field_names),  // no aux_entries
     &_LockstepStepRequest_default_instance_._instance,
     ::_pbi::TcParser::GenericFallback,  // fallback
   }, {{
-    // bool capture_camera = 4;
-    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(LockstepStepRequest, _impl_.capture_camera_), 63>(),
-     {32, 63, 0, PROTOBUF_FIELD_OFFSET(LockstepStepRequest, _impl_.capture_camera_)}},
+    {::_pbi::TcParser::MiniParse, {}},
     // double speed_mps = 1;
     {::_pbi::TcParser::FastF64S1,
      {9, 63, 0, PROTOBUF_FIELD_OFFSET(LockstepStepRequest, _impl_.speed_mps_)}},
@@ -973,6 +1024,16 @@ const ::_pbi::TcParseTable<2, 4, 0, 0, 2> LockstepStepRequest::_table_ = {
     // int32 num_steps = 3;
     {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(LockstepStepRequest, _impl_.num_steps_), 63>(),
      {24, 63, 0, PROTOBUF_FIELD_OFFSET(LockstepStepRequest, _impl_.num_steps_)}},
+    // bool capture_camera = 4;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(LockstepStepRequest, _impl_.capture_camera_), 63>(),
+     {32, 63, 0, PROTOBUF_FIELD_OFFSET(LockstepStepRequest, _impl_.capture_camera_)}},
+    // bool capture_depth = 5;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(LockstepStepRequest, _impl_.capture_depth_), 63>(),
+     {40, 63, 0, PROTOBUF_FIELD_OFFSET(LockstepStepRequest, _impl_.capture_depth_)}},
+    // bool capture_scan = 6;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(LockstepStepRequest, _impl_.capture_scan_), 63>(),
+     {48, 63, 0, PROTOBUF_FIELD_OFFSET(LockstepStepRequest, _impl_.capture_scan_)}},
+    {::_pbi::TcParser::MiniParse, {}},
   }}, {{
     65535, 65535
   }}, {{
@@ -987,6 +1048,12 @@ const ::_pbi::TcParseTable<2, 4, 0, 0, 2> LockstepStepRequest::_table_ = {
     (0 | ::_fl::kFcSingular | ::_fl::kInt32)},
     // bool capture_camera = 4;
     {PROTOBUF_FIELD_OFFSET(LockstepStepRequest, _impl_.capture_camera_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBool)},
+    // bool capture_depth = 5;
+    {PROTOBUF_FIELD_OFFSET(LockstepStepRequest, _impl_.capture_depth_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBool)},
+    // bool capture_scan = 6;
+    {PROTOBUF_FIELD_OFFSET(LockstepStepRequest, _impl_.capture_scan_), 0, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kBool)},
   }},
   // no aux_entries
@@ -1039,6 +1106,20 @@ const ::_pbi::TcParseTable<2, 4, 0, 0, 2> LockstepStepRequest::_table_ = {
         4, this->_internal_capture_camera(), target);
   }
 
+  // bool capture_depth = 5;
+  if (this->_internal_capture_depth() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteBoolToArray(
+        5, this->_internal_capture_depth(), target);
+  }
+
+  // bool capture_scan = 6;
+  if (this->_internal_capture_scan() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteBoolToArray(
+        6, this->_internal_capture_scan(), target);
+  }
+
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -1087,6 +1168,16 @@ const ::_pbi::TcParseTable<2, 4, 0, 0, 2> LockstepStepRequest::_table_ = {
     total_size += 2;
   }
 
+  // bool capture_depth = 5;
+  if (this->_internal_capture_depth() != 0) {
+    total_size += 2;
+  }
+
+  // bool capture_scan = 6;
+  if (this->_internal_capture_scan() != 0) {
+    total_size += 2;
+  }
+
   return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
@@ -1128,6 +1219,12 @@ void LockstepStepRequest::MergeImpl(::google::protobuf_tempo::Message& to_msg, c
   if (from._internal_capture_camera() != 0) {
     _this->_internal_set_capture_camera(from._internal_capture_camera());
   }
+  if (from._internal_capture_depth() != 0) {
+    _this->_internal_set_capture_depth(from._internal_capture_depth());
+  }
+  if (from._internal_capture_scan() != 0) {
+    _this->_internal_set_capture_scan(from._internal_capture_scan());
+  }
   _this->_internal_metadata_.MergeFrom<::google::protobuf_tempo::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -1149,8 +1246,8 @@ void LockstepStepRequest::InternalSwap(LockstepStepRequest* PROTOBUF_RESTRICT ot
   using std::swap;
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   ::google::protobuf_tempo::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(LockstepStepRequest, _impl_.capture_camera_)
-      + sizeof(LockstepStepRequest::_impl_.capture_camera_)
+      PROTOBUF_FIELD_OFFSET(LockstepStepRequest, _impl_.capture_scan_)
+      + sizeof(LockstepStepRequest::_impl_.capture_scan_)
       - PROTOBUF_FIELD_OFFSET(LockstepStepRequest, _impl_.speed_mps_)>(
           reinterpret_cast<char*>(&_impl_.speed_mps_),
           reinterpret_cast<char*>(&other->_impl_.speed_mps_));
@@ -1178,6 +1275,9 @@ inline PROTOBUF_NDEBUG_INLINE LockstepObservation::Impl_::Impl_(
       : traffic_light_state_(arena, from.traffic_light_state_),
         img_rgb_(arena, from.img_rgb_),
         status_(arena, from.status_),
+        scan_ranges_f32_(arena, from.scan_ranges_f32_),
+        img_depth_u16_(arena, from.img_depth_u16_),
+        metrics_json_(arena, from.metrics_json_),
         _cached_size_{0} {}
 
 LockstepObservation::LockstepObservation(
@@ -1193,9 +1293,9 @@ LockstepObservation::LockstepObservation(
                offsetof(Impl_, sim_time_),
            reinterpret_cast<const char *>(&from._impl_) +
                offsetof(Impl_, sim_time_),
-           offsetof(Impl_, img_height_) -
+           offsetof(Impl_, scan_count_) -
                offsetof(Impl_, sim_time_) +
-               sizeof(Impl_::img_height_));
+               sizeof(Impl_::scan_count_));
 
   // @@protoc_insertion_point(copy_constructor:twin.bridge.v1.LockstepObservation)
 }
@@ -1205,6 +1305,9 @@ inline PROTOBUF_NDEBUG_INLINE LockstepObservation::Impl_::Impl_(
       : traffic_light_state_(arena),
         img_rgb_(arena),
         status_(arena),
+        scan_ranges_f32_(arena),
+        img_depth_u16_(arena),
+        metrics_json_(arena),
         _cached_size_{0} {}
 
 inline void LockstepObservation::SharedCtor(::_pb::Arena* arena) {
@@ -1212,9 +1315,9 @@ inline void LockstepObservation::SharedCtor(::_pb::Arena* arena) {
   ::memset(reinterpret_cast<char *>(&_impl_) +
                offsetof(Impl_, sim_time_),
            0,
-           offsetof(Impl_, img_height_) -
+           offsetof(Impl_, scan_count_) -
                offsetof(Impl_, sim_time_) +
-               sizeof(Impl_::img_height_));
+               sizeof(Impl_::scan_count_));
 }
 LockstepObservation::~LockstepObservation() {
   // @@protoc_insertion_point(destructor:twin.bridge.v1.LockstepObservation)
@@ -1226,6 +1329,9 @@ inline void LockstepObservation::SharedDtor() {
   _impl_.traffic_light_state_.Destroy();
   _impl_.img_rgb_.Destroy();
   _impl_.status_.Destroy();
+  _impl_.scan_ranges_f32_.Destroy();
+  _impl_.img_depth_u16_.Destroy();
+  _impl_.metrics_json_.Destroy();
   _impl_.~Impl_();
 }
 
@@ -1239,9 +1345,12 @@ PROTOBUF_NOINLINE void LockstepObservation::Clear() {
   _impl_.traffic_light_state_.ClearToEmpty();
   _impl_.img_rgb_.ClearToEmpty();
   _impl_.status_.ClearToEmpty();
+  _impl_.scan_ranges_f32_.ClearToEmpty();
+  _impl_.img_depth_u16_.ClearToEmpty();
+  _impl_.metrics_json_.ClearToEmpty();
   ::memset(&_impl_.sim_time_, 0, static_cast<::size_t>(
-      reinterpret_cast<char*>(&_impl_.img_height_) -
-      reinterpret_cast<char*>(&_impl_.sim_time_)) + sizeof(_impl_.img_height_));
+      reinterpret_cast<char*>(&_impl_.scan_count_) -
+      reinterpret_cast<char*>(&_impl_.sim_time_)) + sizeof(_impl_.scan_count_));
   _internal_metadata_.Clear<::google::protobuf_tempo::UnknownFieldSet>();
 }
 
@@ -1253,15 +1362,15 @@ const char* LockstepObservation::_InternalParse(
 
 
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<5, 20, 0, 84, 2> LockstepObservation::_table_ = {
+const ::_pbi::TcParseTable<5, 24, 0, 104, 2> LockstepObservation::_table_ = {
   {
     0,  // no _has_bits_
     0, // no _extensions_
-    20, 248,  // max_field_number, fast_idx_mask
+    24, 248,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4293918720,  // skipmap
+    4278190080,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    20,  // num_field_entries
+    24,  // num_field_entries
     0,  // num_aux_entries
     offsetof(decltype(_table_), field_names),  // no aux_entries
     &_LockstepObservation_default_instance_._instance,
@@ -1328,10 +1437,18 @@ const ::_pbi::TcParseTable<5, 20, 0, 84, 2> LockstepObservation::_table_ = {
     // string status = 20;
     {::_pbi::TcParser::FastUS2,
      {418, 63, 0, PROTOBUF_FIELD_OFFSET(LockstepObservation, _impl_.status_)}},
-    {::_pbi::TcParser::MiniParse, {}},
-    {::_pbi::TcParser::MiniParse, {}},
-    {::_pbi::TcParser::MiniParse, {}},
-    {::_pbi::TcParser::MiniParse, {}},
+    // bytes scan_ranges_f32 = 21;
+    {::_pbi::TcParser::FastBS2,
+     {426, 63, 0, PROTOBUF_FIELD_OFFSET(LockstepObservation, _impl_.scan_ranges_f32_)}},
+    // int32 scan_count = 22;
+    {::_pbi::TcParser::FastV32S2,
+     {432, 63, 0, PROTOBUF_FIELD_OFFSET(LockstepObservation, _impl_.scan_count_)}},
+    // bytes img_depth_u16 = 23;
+    {::_pbi::TcParser::FastBS2,
+     {442, 63, 0, PROTOBUF_FIELD_OFFSET(LockstepObservation, _impl_.img_depth_u16_)}},
+    // string metrics_json = 24;
+    {::_pbi::TcParser::FastUS2,
+     {450, 63, 0, PROTOBUF_FIELD_OFFSET(LockstepObservation, _impl_.metrics_json_)}},
     {::_pbi::TcParser::MiniParse, {}},
     {::_pbi::TcParser::MiniParse, {}},
     {::_pbi::TcParser::MiniParse, {}},
@@ -1402,13 +1519,26 @@ const ::_pbi::TcParseTable<5, 20, 0, 84, 2> LockstepObservation::_table_ = {
     // string status = 20;
     {PROTOBUF_FIELD_OFFSET(LockstepObservation, _impl_.status_), 0, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // bytes scan_ranges_f32 = 21;
+    {PROTOBUF_FIELD_OFFSET(LockstepObservation, _impl_.scan_ranges_f32_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBytes | ::_fl::kRepAString)},
+    // int32 scan_count = 22;
+    {PROTOBUF_FIELD_OFFSET(LockstepObservation, _impl_.scan_count_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt32)},
+    // bytes img_depth_u16 = 23;
+    {PROTOBUF_FIELD_OFFSET(LockstepObservation, _impl_.img_depth_u16_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBytes | ::_fl::kRepAString)},
+    // string metrics_json = 24;
+    {PROTOBUF_FIELD_OFFSET(LockstepObservation, _impl_.metrics_json_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
   }},
   // no aux_entries
   {{
-    "\42\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\23\0\0\0\6\0\0\0"
+    "\42\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\23\0\0\0\6\0\0\0\14\0\0\0\0\0\0\0"
     "twin.bridge.v1.LockstepObservation"
     "traffic_light_state"
     "status"
+    "metrics_json"
   }},
 };
 
@@ -1605,6 +1735,33 @@ const ::_pbi::TcParseTable<5, 20, 0, 84, 2> LockstepObservation::_table_ = {
     target = stream->WriteStringMaybeAliased(20, _s, target);
   }
 
+  // bytes scan_ranges_f32 = 21;
+  if (!this->_internal_scan_ranges_f32().empty()) {
+    const std::string& _s = this->_internal_scan_ranges_f32();
+    target = stream->WriteBytesMaybeAliased(21, _s, target);
+  }
+
+  // int32 scan_count = 22;
+  if (this->_internal_scan_count() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteInt32ToArray(
+        22, this->_internal_scan_count(), target);
+  }
+
+  // bytes img_depth_u16 = 23;
+  if (!this->_internal_img_depth_u16().empty()) {
+    const std::string& _s = this->_internal_img_depth_u16();
+    target = stream->WriteBytesMaybeAliased(23, _s, target);
+  }
+
+  // string metrics_json = 24;
+  if (!this->_internal_metrics_json().empty()) {
+    const std::string& _s = this->_internal_metrics_json();
+    ::google::protobuf_tempo::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf_tempo::internal::WireFormatLite::SERIALIZE, "twin.bridge.v1.LockstepObservation.metrics_json");
+    target = stream->WriteStringMaybeAliased(24, _s, target);
+  }
+
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -1638,6 +1795,24 @@ const ::_pbi::TcParseTable<5, 20, 0, 84, 2> LockstepObservation::_table_ = {
   if (!this->_internal_status().empty()) {
     total_size += 2 + ::google::protobuf_tempo::internal::WireFormatLite::StringSize(
                                     this->_internal_status());
+  }
+
+  // bytes scan_ranges_f32 = 21;
+  if (!this->_internal_scan_ranges_f32().empty()) {
+    total_size += 2 + ::google::protobuf_tempo::internal::WireFormatLite::BytesSize(
+                                    this->_internal_scan_ranges_f32());
+  }
+
+  // bytes img_depth_u16 = 23;
+  if (!this->_internal_img_depth_u16().empty()) {
+    total_size += 2 + ::google::protobuf_tempo::internal::WireFormatLite::BytesSize(
+                                    this->_internal_img_depth_u16());
+  }
+
+  // string metrics_json = 24;
+  if (!this->_internal_metrics_json().empty()) {
+    total_size += 2 + ::google::protobuf_tempo::internal::WireFormatLite::StringSize(
+                                    this->_internal_metrics_json());
   }
 
   // double sim_time = 1;
@@ -1773,6 +1948,12 @@ const ::_pbi::TcParseTable<5, 20, 0, 84, 2> LockstepObservation::_table_ = {
                                     this->_internal_img_height());
   }
 
+  // int32 scan_count = 22;
+  if (this->_internal_scan_count() != 0) {
+    total_size += 2 + ::_pbi::WireFormatLite::Int32Size(
+                                    this->_internal_scan_count());
+  }
+
   return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
@@ -1800,6 +1981,15 @@ void LockstepObservation::MergeImpl(::google::protobuf_tempo::Message& to_msg, c
   }
   if (!from._internal_status().empty()) {
     _this->_internal_set_status(from._internal_status());
+  }
+  if (!from._internal_scan_ranges_f32().empty()) {
+    _this->_internal_set_scan_ranges_f32(from._internal_scan_ranges_f32());
+  }
+  if (!from._internal_img_depth_u16().empty()) {
+    _this->_internal_set_img_depth_u16(from._internal_img_depth_u16());
+  }
+  if (!from._internal_metrics_json().empty()) {
+    _this->_internal_set_metrics_json(from._internal_metrics_json());
   }
   static_assert(sizeof(::uint64_t) == sizeof(double),
                 "Code assumes ::uint64_t and double are the same size.");
@@ -1897,6 +2087,9 @@ void LockstepObservation::MergeImpl(::google::protobuf_tempo::Message& to_msg, c
   if (from._internal_img_height() != 0) {
     _this->_internal_set_img_height(from._internal_img_height());
   }
+  if (from._internal_scan_count() != 0) {
+    _this->_internal_set_scan_count(from._internal_scan_count());
+  }
   _this->_internal_metadata_.MergeFrom<::google::protobuf_tempo::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -1922,9 +2115,12 @@ void LockstepObservation::InternalSwap(LockstepObservation* PROTOBUF_RESTRICT ot
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.traffic_light_state_, &other->_impl_.traffic_light_state_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.img_rgb_, &other->_impl_.img_rgb_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.status_, &other->_impl_.status_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.scan_ranges_f32_, &other->_impl_.scan_ranges_f32_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.img_depth_u16_, &other->_impl_.img_depth_u16_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.metrics_json_, &other->_impl_.metrics_json_, arena);
   ::google::protobuf_tempo::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(LockstepObservation, _impl_.img_height_)
-      + sizeof(LockstepObservation::_impl_.img_height_)
+      PROTOBUF_FIELD_OFFSET(LockstepObservation, _impl_.scan_count_)
+      + sizeof(LockstepObservation::_impl_.scan_count_)
       - PROTOBUF_FIELD_OFFSET(LockstepObservation, _impl_.sim_time_)>(
           reinterpret_cast<char*>(&_impl_.sim_time_),
           reinterpret_cast<char*>(&other->_impl_.sim_time_));

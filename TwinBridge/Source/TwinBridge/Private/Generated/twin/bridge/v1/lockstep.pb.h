@@ -223,6 +223,8 @@ class LockstepStepRequest final :
     kSteerRadFieldNumber = 2,
     kNumStepsFieldNumber = 3,
     kCaptureCameraFieldNumber = 4,
+    kCaptureDepthFieldNumber = 5,
+    kCaptureScanFieldNumber = 6,
   };
   // double speed_mps = 1;
   void clear_speed_mps() ;
@@ -264,13 +266,33 @@ class LockstepStepRequest final :
   void _internal_set_capture_camera(bool value);
 
   public:
+  // bool capture_depth = 5;
+  void clear_capture_depth() ;
+  bool capture_depth() const;
+  void set_capture_depth(bool value);
+
+  private:
+  bool _internal_capture_depth() const;
+  void _internal_set_capture_depth(bool value);
+
+  public:
+  // bool capture_scan = 6;
+  void clear_capture_scan() ;
+  bool capture_scan() const;
+  void set_capture_scan(bool value);
+
+  private:
+  bool _internal_capture_scan() const;
+  void _internal_set_capture_scan(bool value);
+
+  public:
   // @@protoc_insertion_point(class_scope:twin.bridge.v1.LockstepStepRequest)
  private:
   class _Internal;
 
   friend class ::google::protobuf_tempo::internal::TcParser;
   static const ::google::protobuf_tempo::internal::TcParseTable<
-      2, 4, 0,
+      3, 6, 0,
       0, 2>
       _table_;
   friend class ::google::protobuf_tempo::MessageLite;
@@ -291,6 +313,8 @@ class LockstepStepRequest final :
     double steer_rad_;
     ::int32_t num_steps_;
     bool capture_camera_;
+    bool capture_depth_;
+    bool capture_scan_;
     mutable ::google::protobuf_tempo::internal::CachedSize _cached_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -433,6 +457,7 @@ class LockstepResetRequest final :
     kLayoutIdFieldNumber = 2,
     kStyleIdFieldNumber = 3,
     kTrafficLightStateFieldNumber = 4,
+    kScenarioJsonFieldNumber = 14,
     kSeedFieldNumber = 1,
     kHazardEnabledFieldNumber = 5,
     kHazardSFieldNumber = 6,
@@ -490,6 +515,22 @@ class LockstepResetRequest final :
   inline PROTOBUF_ALWAYS_INLINE void _internal_set_traffic_light_state(
       const std::string& value);
   std::string* _internal_mutable_traffic_light_state();
+
+  public:
+  // string scenario_json = 14;
+  void clear_scenario_json() ;
+  const std::string& scenario_json() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_scenario_json(Arg_&& arg, Args_... args);
+  std::string* mutable_scenario_json();
+  PROTOBUF_NODISCARD std::string* release_scenario_json();
+  void set_allocated_scenario_json(std::string* value);
+
+  private:
+  const std::string& _internal_scenario_json() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_scenario_json(
+      const std::string& value);
+  std::string* _internal_mutable_scenario_json();
 
   public:
   // int32 seed = 1;
@@ -598,8 +639,8 @@ class LockstepResetRequest final :
 
   friend class ::google::protobuf_tempo::internal::TcParser;
   static const ::google::protobuf_tempo::internal::TcParseTable<
-      4, 13, 0,
-      88, 2>
+      4, 14, 0,
+      101, 2>
       _table_;
   friend class ::google::protobuf_tempo::MessageLite;
   friend class ::google::protobuf_tempo::Arena;
@@ -618,6 +659,7 @@ class LockstepResetRequest final :
     ::google::protobuf_tempo::internal::ArenaStringPtr layout_id_;
     ::google::protobuf_tempo::internal::ArenaStringPtr style_id_;
     ::google::protobuf_tempo::internal::ArenaStringPtr traffic_light_state_;
+    ::google::protobuf_tempo::internal::ArenaStringPtr scenario_json_;
     ::int32_t seed_;
     bool hazard_enabled_;
     double hazard_s_;
@@ -770,6 +812,9 @@ class LockstepObservation final :
     kTrafficLightStateFieldNumber = 16,
     kImgRgbFieldNumber = 19,
     kStatusFieldNumber = 20,
+    kScanRangesF32FieldNumber = 21,
+    kImgDepthU16FieldNumber = 23,
+    kMetricsJsonFieldNumber = 24,
     kSimTimeFieldNumber = 1,
     kXFieldNumber = 2,
     kYFieldNumber = 3,
@@ -787,6 +832,7 @@ class LockstepObservation final :
     kFinishedFieldNumber = 15,
     kImgWidthFieldNumber = 17,
     kImgHeightFieldNumber = 18,
+    kScanCountFieldNumber = 22,
   };
   // string traffic_light_state = 16;
   void clear_traffic_light_state() ;
@@ -834,6 +880,54 @@ class LockstepObservation final :
   inline PROTOBUF_ALWAYS_INLINE void _internal_set_status(
       const std::string& value);
   std::string* _internal_mutable_status();
+
+  public:
+  // bytes scan_ranges_f32 = 21;
+  void clear_scan_ranges_f32() ;
+  const std::string& scan_ranges_f32() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_scan_ranges_f32(Arg_&& arg, Args_... args);
+  std::string* mutable_scan_ranges_f32();
+  PROTOBUF_NODISCARD std::string* release_scan_ranges_f32();
+  void set_allocated_scan_ranges_f32(std::string* value);
+
+  private:
+  const std::string& _internal_scan_ranges_f32() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_scan_ranges_f32(
+      const std::string& value);
+  std::string* _internal_mutable_scan_ranges_f32();
+
+  public:
+  // bytes img_depth_u16 = 23;
+  void clear_img_depth_u16() ;
+  const std::string& img_depth_u16() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_img_depth_u16(Arg_&& arg, Args_... args);
+  std::string* mutable_img_depth_u16();
+  PROTOBUF_NODISCARD std::string* release_img_depth_u16();
+  void set_allocated_img_depth_u16(std::string* value);
+
+  private:
+  const std::string& _internal_img_depth_u16() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_img_depth_u16(
+      const std::string& value);
+  std::string* _internal_mutable_img_depth_u16();
+
+  public:
+  // string metrics_json = 24;
+  void clear_metrics_json() ;
+  const std::string& metrics_json() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_metrics_json(Arg_&& arg, Args_... args);
+  std::string* mutable_metrics_json();
+  PROTOBUF_NODISCARD std::string* release_metrics_json();
+  void set_allocated_metrics_json(std::string* value);
+
+  private:
+  const std::string& _internal_metrics_json() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_metrics_json(
+      const std::string& value);
+  std::string* _internal_mutable_metrics_json();
 
   public:
   // double sim_time = 1;
@@ -1006,14 +1100,24 @@ class LockstepObservation final :
   void _internal_set_img_height(::int32_t value);
 
   public:
+  // int32 scan_count = 22;
+  void clear_scan_count() ;
+  ::int32_t scan_count() const;
+  void set_scan_count(::int32_t value);
+
+  private:
+  ::int32_t _internal_scan_count() const;
+  void _internal_set_scan_count(::int32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:twin.bridge.v1.LockstepObservation)
  private:
   class _Internal;
 
   friend class ::google::protobuf_tempo::internal::TcParser;
   static const ::google::protobuf_tempo::internal::TcParseTable<
-      5, 20, 0,
-      84, 2>
+      5, 24, 0,
+      104, 2>
       _table_;
   friend class ::google::protobuf_tempo::MessageLite;
   friend class ::google::protobuf_tempo::Arena;
@@ -1032,6 +1136,9 @@ class LockstepObservation final :
     ::google::protobuf_tempo::internal::ArenaStringPtr traffic_light_state_;
     ::google::protobuf_tempo::internal::ArenaStringPtr img_rgb_;
     ::google::protobuf_tempo::internal::ArenaStringPtr status_;
+    ::google::protobuf_tempo::internal::ArenaStringPtr scan_ranges_f32_;
+    ::google::protobuf_tempo::internal::ArenaStringPtr img_depth_u16_;
+    ::google::protobuf_tempo::internal::ArenaStringPtr metrics_json_;
     double sim_time_;
     double x_;
     double y_;
@@ -1049,6 +1156,7 @@ class LockstepObservation final :
     bool finished_;
     ::int32_t img_width_;
     ::int32_t img_height_;
+    ::int32_t scan_count_;
     mutable ::google::protobuf_tempo::internal::CachedSize _cached_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -1461,6 +1569,59 @@ inline void LockstepResetRequest::_internal_set_dr_cam_pitch_deg(double value) {
   _impl_.dr_cam_pitch_deg_ = value;
 }
 
+// string scenario_json = 14;
+inline void LockstepResetRequest::clear_scenario_json() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.scenario_json_.ClearToEmpty();
+}
+inline const std::string& LockstepResetRequest::scenario_json() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:twin.bridge.v1.LockstepResetRequest.scenario_json)
+  return _internal_scenario_json();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void LockstepResetRequest::set_scenario_json(Arg_&& arg,
+                                                     Args_... args) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.scenario_json_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:twin.bridge.v1.LockstepResetRequest.scenario_json)
+}
+inline std::string* LockstepResetRequest::mutable_scenario_json() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_scenario_json();
+  // @@protoc_insertion_point(field_mutable:twin.bridge.v1.LockstepResetRequest.scenario_json)
+  return _s;
+}
+inline const std::string& LockstepResetRequest::_internal_scenario_json() const {
+  PROTOBUF_TSAN_READ(&_impl_._tsan_detect_race);
+  return _impl_.scenario_json_.Get();
+}
+inline void LockstepResetRequest::_internal_set_scenario_json(const std::string& value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.scenario_json_.Set(value, GetArena());
+}
+inline std::string* LockstepResetRequest::_internal_mutable_scenario_json() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  return _impl_.scenario_json_.Mutable( GetArena());
+}
+inline std::string* LockstepResetRequest::release_scenario_json() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  // @@protoc_insertion_point(field_release:twin.bridge.v1.LockstepResetRequest.scenario_json)
+  return _impl_.scenario_json_.Release();
+}
+inline void LockstepResetRequest::set_allocated_scenario_json(std::string* value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.scenario_json_.SetAllocated(value, GetArena());
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+        if (_impl_.scenario_json_.IsDefault()) {
+          _impl_.scenario_json_.Set("", GetArena());
+        }
+  #endif  // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:twin.bridge.v1.LockstepResetRequest.scenario_json)
+}
+
 // -------------------------------------------------------------------
 
 // LockstepStepRequest
@@ -1555,6 +1716,52 @@ inline void LockstepStepRequest::_internal_set_capture_camera(bool value) {
   PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
   ;
   _impl_.capture_camera_ = value;
+}
+
+// bool capture_depth = 5;
+inline void LockstepStepRequest::clear_capture_depth() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.capture_depth_ = false;
+}
+inline bool LockstepStepRequest::capture_depth() const {
+  // @@protoc_insertion_point(field_get:twin.bridge.v1.LockstepStepRequest.capture_depth)
+  return _internal_capture_depth();
+}
+inline void LockstepStepRequest::set_capture_depth(bool value) {
+  _internal_set_capture_depth(value);
+  // @@protoc_insertion_point(field_set:twin.bridge.v1.LockstepStepRequest.capture_depth)
+}
+inline bool LockstepStepRequest::_internal_capture_depth() const {
+  PROTOBUF_TSAN_READ(&_impl_._tsan_detect_race);
+  return _impl_.capture_depth_;
+}
+inline void LockstepStepRequest::_internal_set_capture_depth(bool value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.capture_depth_ = value;
+}
+
+// bool capture_scan = 6;
+inline void LockstepStepRequest::clear_capture_scan() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.capture_scan_ = false;
+}
+inline bool LockstepStepRequest::capture_scan() const {
+  // @@protoc_insertion_point(field_get:twin.bridge.v1.LockstepStepRequest.capture_scan)
+  return _internal_capture_scan();
+}
+inline void LockstepStepRequest::set_capture_scan(bool value) {
+  _internal_set_capture_scan(value);
+  // @@protoc_insertion_point(field_set:twin.bridge.v1.LockstepStepRequest.capture_scan)
+}
+inline bool LockstepStepRequest::_internal_capture_scan() const {
+  PROTOBUF_TSAN_READ(&_impl_._tsan_detect_race);
+  return _impl_.capture_scan_;
+}
+inline void LockstepStepRequest::_internal_set_capture_scan(bool value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.capture_scan_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -2109,6 +2316,188 @@ inline void LockstepObservation::set_allocated_status(std::string* value) {
         }
   #endif  // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   // @@protoc_insertion_point(field_set_allocated:twin.bridge.v1.LockstepObservation.status)
+}
+
+// bytes scan_ranges_f32 = 21;
+inline void LockstepObservation::clear_scan_ranges_f32() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.scan_ranges_f32_.ClearToEmpty();
+}
+inline const std::string& LockstepObservation::scan_ranges_f32() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:twin.bridge.v1.LockstepObservation.scan_ranges_f32)
+  return _internal_scan_ranges_f32();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void LockstepObservation::set_scan_ranges_f32(Arg_&& arg,
+                                                     Args_... args) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.scan_ranges_f32_.SetBytes(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:twin.bridge.v1.LockstepObservation.scan_ranges_f32)
+}
+inline std::string* LockstepObservation::mutable_scan_ranges_f32() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_scan_ranges_f32();
+  // @@protoc_insertion_point(field_mutable:twin.bridge.v1.LockstepObservation.scan_ranges_f32)
+  return _s;
+}
+inline const std::string& LockstepObservation::_internal_scan_ranges_f32() const {
+  PROTOBUF_TSAN_READ(&_impl_._tsan_detect_race);
+  return _impl_.scan_ranges_f32_.Get();
+}
+inline void LockstepObservation::_internal_set_scan_ranges_f32(const std::string& value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.scan_ranges_f32_.Set(value, GetArena());
+}
+inline std::string* LockstepObservation::_internal_mutable_scan_ranges_f32() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  return _impl_.scan_ranges_f32_.Mutable( GetArena());
+}
+inline std::string* LockstepObservation::release_scan_ranges_f32() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  // @@protoc_insertion_point(field_release:twin.bridge.v1.LockstepObservation.scan_ranges_f32)
+  return _impl_.scan_ranges_f32_.Release();
+}
+inline void LockstepObservation::set_allocated_scan_ranges_f32(std::string* value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.scan_ranges_f32_.SetAllocated(value, GetArena());
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+        if (_impl_.scan_ranges_f32_.IsDefault()) {
+          _impl_.scan_ranges_f32_.Set("", GetArena());
+        }
+  #endif  // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:twin.bridge.v1.LockstepObservation.scan_ranges_f32)
+}
+
+// int32 scan_count = 22;
+inline void LockstepObservation::clear_scan_count() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.scan_count_ = 0;
+}
+inline ::int32_t LockstepObservation::scan_count() const {
+  // @@protoc_insertion_point(field_get:twin.bridge.v1.LockstepObservation.scan_count)
+  return _internal_scan_count();
+}
+inline void LockstepObservation::set_scan_count(::int32_t value) {
+  _internal_set_scan_count(value);
+  // @@protoc_insertion_point(field_set:twin.bridge.v1.LockstepObservation.scan_count)
+}
+inline ::int32_t LockstepObservation::_internal_scan_count() const {
+  PROTOBUF_TSAN_READ(&_impl_._tsan_detect_race);
+  return _impl_.scan_count_;
+}
+inline void LockstepObservation::_internal_set_scan_count(::int32_t value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.scan_count_ = value;
+}
+
+// bytes img_depth_u16 = 23;
+inline void LockstepObservation::clear_img_depth_u16() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.img_depth_u16_.ClearToEmpty();
+}
+inline const std::string& LockstepObservation::img_depth_u16() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:twin.bridge.v1.LockstepObservation.img_depth_u16)
+  return _internal_img_depth_u16();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void LockstepObservation::set_img_depth_u16(Arg_&& arg,
+                                                     Args_... args) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.img_depth_u16_.SetBytes(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:twin.bridge.v1.LockstepObservation.img_depth_u16)
+}
+inline std::string* LockstepObservation::mutable_img_depth_u16() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_img_depth_u16();
+  // @@protoc_insertion_point(field_mutable:twin.bridge.v1.LockstepObservation.img_depth_u16)
+  return _s;
+}
+inline const std::string& LockstepObservation::_internal_img_depth_u16() const {
+  PROTOBUF_TSAN_READ(&_impl_._tsan_detect_race);
+  return _impl_.img_depth_u16_.Get();
+}
+inline void LockstepObservation::_internal_set_img_depth_u16(const std::string& value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.img_depth_u16_.Set(value, GetArena());
+}
+inline std::string* LockstepObservation::_internal_mutable_img_depth_u16() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  return _impl_.img_depth_u16_.Mutable( GetArena());
+}
+inline std::string* LockstepObservation::release_img_depth_u16() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  // @@protoc_insertion_point(field_release:twin.bridge.v1.LockstepObservation.img_depth_u16)
+  return _impl_.img_depth_u16_.Release();
+}
+inline void LockstepObservation::set_allocated_img_depth_u16(std::string* value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.img_depth_u16_.SetAllocated(value, GetArena());
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+        if (_impl_.img_depth_u16_.IsDefault()) {
+          _impl_.img_depth_u16_.Set("", GetArena());
+        }
+  #endif  // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:twin.bridge.v1.LockstepObservation.img_depth_u16)
+}
+
+// string metrics_json = 24;
+inline void LockstepObservation::clear_metrics_json() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.metrics_json_.ClearToEmpty();
+}
+inline const std::string& LockstepObservation::metrics_json() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:twin.bridge.v1.LockstepObservation.metrics_json)
+  return _internal_metrics_json();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void LockstepObservation::set_metrics_json(Arg_&& arg,
+                                                     Args_... args) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.metrics_json_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:twin.bridge.v1.LockstepObservation.metrics_json)
+}
+inline std::string* LockstepObservation::mutable_metrics_json() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_metrics_json();
+  // @@protoc_insertion_point(field_mutable:twin.bridge.v1.LockstepObservation.metrics_json)
+  return _s;
+}
+inline const std::string& LockstepObservation::_internal_metrics_json() const {
+  PROTOBUF_TSAN_READ(&_impl_._tsan_detect_race);
+  return _impl_.metrics_json_.Get();
+}
+inline void LockstepObservation::_internal_set_metrics_json(const std::string& value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.metrics_json_.Set(value, GetArena());
+}
+inline std::string* LockstepObservation::_internal_mutable_metrics_json() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  return _impl_.metrics_json_.Mutable( GetArena());
+}
+inline std::string* LockstepObservation::release_metrics_json() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  // @@protoc_insertion_point(field_release:twin.bridge.v1.LockstepObservation.metrics_json)
+  return _impl_.metrics_json_.Release();
+}
+inline void LockstepObservation::set_allocated_metrics_json(std::string* value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.metrics_json_.SetAllocated(value, GetArena());
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+        if (_impl_.metrics_json_.IsDefault()) {
+          _impl_.metrics_json_.Set("", GetArena());
+        }
+  #endif  // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:twin.bridge.v1.LockstepObservation.metrics_json)
 }
 
 #ifdef __GNUC__
